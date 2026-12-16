@@ -29,10 +29,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.kubernetes_cluster_deployment_safeguards : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.kubernetes_cluster_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kubernetes_cluster_deployment_safeguards : (
         contains(["Enforce", "Warn"], v.level)
       )
     ])
-    error_message = "must be one of: Enforce, Warn"
+    error_message = "must be one of: \"Enforce\", \"Warn\""
   }
   validation {
     condition = alltrue([
@@ -48,8 +56,7 @@ EOT
         v.pod_security_standards_level == null || (contains(["Baseline", "Privileged", "Restricted"], v.pod_security_standards_level))
       )
     ])
-    error_message = "must be one of: Baseline, Privileged, Restricted"
+    error_message = "must be one of: \"Baseline\", \"Privileged\", \"Restricted\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
